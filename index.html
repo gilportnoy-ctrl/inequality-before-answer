@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>לומדים &lt; &gt; – פלטת צבעים מעודנת</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 16px;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #eef2f6;
+    color: #0f172a;
+  }
+
+  .card {
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 20px;
+    max-width: 560px;
+    width: 100%;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    border: 1px solid #dbe3ec;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .topbar {
+    display: flex;
+    gap: 10px;
+  }
+
+  .badge {
+    flex: 1;
+    text-align: center;
+    padding: 8px 10px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    background: #f8fafc;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+  }
+  .badge span { color: #0f172a; font-weight: 800; }
+
+  h1 {
+    margin: 0;
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+  }
+
+  .mouth-rule {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-right: 4px solid #64748b;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: #334155;
+  }
+  .mouth-rule b { color: #0f172a; }
+  .tag-lt { color: #b45309; font-weight: 800; }
+  .tag-gt { color: #1d4ed8; font-weight: 800; }
+
+  .question {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 12px;
+    text-align: center;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #0f172a;
+    direction: ltr;
+  }
+  .sub {
+    direction: rtl;
+    font-size: 0.86rem;
+    color: #64748b;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+
+  /* Number line preview */
+  .preview-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .preview-title {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #475569;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .region-tag {
+    font-size: 0.8rem;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: #e2e8f0;
+    color: #334155;
+  }
+
+  .axis {
+    position: relative;
+    height: 46px;
+    direction: ltr;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .axis-line {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    height: 4px;
+    background: #cbd5e1;
+    border-radius: 99px;
+  }
+  .axis-dot {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #334155;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translateX(-50%);
+    z-index: 2;
+    box-shadow: 0 2px 4px rgba(15,23,42,0.18);
+  }
+  .axis-highlight {
+    position: absolute;
+    height: 18px;
+    border-radius: 99px;
+    top: 14px;
+    z-index: 1;
+    transition: all 0.25s ease;
+  }
+  .hl-valid {
+    background: rgba(22, 163, 74, 0.18);
+    border: 2px solid #16a34a;
+  }
+  .hl-invalid {
+    background: rgba(220, 38, 38, 0.12);
+    border: 2px dashed #dc2626;
+  }
+
+  .plain-translation {
+    font-size: 0.87rem;
+    font-weight: 600;
+    padding: 9px 12px;
+    border-radius: 10px;
+    line-height: 1.5;
+  }
+  .tr-ok {
+    background: #f0fdf4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+  }
+  .tr-warn {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+  }
+  .tr-neutral {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+  }
+
+  /* Builder */
+  .builder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 1.4rem;
+    font-weight: 800;
+    flex-wrap: wrap;
+    direction: ltr;
+    background: #f8fafc;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid #dbe3ec;
+    min-height: 76px;
+    color: #0f172a;
+  }
+  .or-word {
+    margin: 0 6px;
+    color: #64748b;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+  .slot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    border: 2px dashed #94a3b8;
+    background: #ffffff;
+    color: #64748b;
+    font-size: 1.5rem;
+    font-weight: 800;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s ease;
+  }
+  .slot.active {
+    border-style: solid;
+    border-color: #475569;
+    box-shadow: 0 0 0 3px rgba(71, 85, 105, 0.18);
+    color: #0f172a;
+  }
+  .slot.filled-lt {
+    border-style: solid;
+    border-color: #d97706;
+    background: #fef3c7;
+    color: #b45309;
+  }
+  .slot.filled-gt {
+    border-style: solid;
+    border-color: #2563eb;
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+  .slot.correct {
+    border-style: solid;
+    border-color: #16a34a;
+    background: #dcfce7;
+    color: #166534;
+  }
+  .slot.wrong {
+    border-style: solid;
+    border-color: #dc2626;
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .controls {
+    display: flex;
+    gap: 12px;
+  }
+  .sign-btn {
+    flex: 1;
+    font-size: 1.85rem;
+    font-weight: 800;
+    padding: 10px;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.1;
+    transition: transform 0.08s ease, filter 0.15s ease;
+  }
+  .sign-btn small {
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-top: 3px;
+    opacity: 0.92;
+  }
+  .sign-btn.lt {
+    background: #d97706;
+    box-shadow: 0 4px 0 #92400e;
+  }
+  .sign-btn.gt {
+    background: #2563eb;
+    box-shadow: 0 4px 0 #1e40af;
+  }
+  .sign-btn:hover { filter: brightness(1.06); }
+  .sign-btn:active {
+    transform: translateY(3px);
+    box-shadow: none;
+  }
+
+  .action-row {
+    display: flex;
+    gap: 10px;
+  }
+  .preview-btn {
+    flex: 1;
+    background: #334155;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.96rem;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #1e293b;
+  }
+  .check-btn {
+    flex: 1;
+    background: #15803d;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.96rem;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #14532d;
+  }
+  .preview-btn:active, .check-btn:active { transform: translateY(2px); box-shadow: none; }
+  .check-btn:disabled {
+    background: #e2e8f0;
+    color: #94a3b8;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .feedback {
+    text-align: center;
+    font-size: 0.92rem;
+    min-height: 52px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .fb-ok {
+    background: #f0fdf4;
+    color: #166534;
+    border: 1px solid #86efac;
+  }
+  .fb-bad {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+  }
+  .fb-neutral {
+    background: #f8fafc;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+  }
+
+  .confetti {
+    position: fixed;
+    top: -30px;
+    font-size: 1.35rem;
+    pointer-events: none;
+    animation: fall 1.6s ease-in forwards;
+    z-index: 99;
+  }
+  @keyframes fall {
+    to { transform: translateY(105vh) rotate(320deg); opacity: 0.15; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="topbar">
+    <div class="badge">⭐ ניקוד: <span id="score">0</span></div>
+    <div class="badge">🔥 רצף: <span id="streak">0</span></div>
+  </div>
+
+  <h1>מבינים &lt; &gt; לפני שעונים</h1>
+
+  <div class="mouth-rule">
+    <b>חוק הפה:</b> הפה תמיד אוכל את המספר הגדול.<br>
+    <span class="tag-lt">&lt; פונה שמאלה ← קטן מ־</span> &nbsp;|&nbsp;
+    <span class="tag-gt">&gt; פונה ימינה → גדול מ־</span><br>
+    אסור לרשום <code>-3 &gt; x &gt; 3</code> — זה אומר ש־x קטן מ־3 וגם גדול מ־3 בו זמנית (בלתי אפשרי).
+  </div>
+
+  <div class="question" id="questionBox"></div>
+
+  <div class="preview-box">
+    <div class="preview-title">
+      <span>תצוגה חיה על ציר המספרים (לפני תשובה)</span>
+      <span class="region-tag" id="regionTag">ממתין</span>
+    </div>
+    <div class="axis" id="axis"></div>
+    <div class="plain-translation tr-neutral" id="translation">
+      בחר סימנים ואז לחץ "בדוק לפני תשובה"
+    </div>
+  </div>
+
+  <div class="builder" id="builder"></div>
+
+  <div class="controls">
+    <button class="sign-btn lt" onclick="pickSign('<')">&lt;<small>← קטן מ־</small></button>
+    <button class="sign-btn gt" onclick="pickSign('>')">&gt;<small>גדול מ־ →</small></button>
+  </div>
+
+  <div class="action-row">
+    <button class="preview-btn" onclick="previewAnswer(false)">בדוק לפני תשובה</button>
+    <button class="check-btn" id="checkBtn" onclick="finalCheck()" disabled>בדוק סופית</button>
+  </div>
+
+  <div class="feedback fb-neutral" id="feedback">
+    1. בחר סימן לכל משבצת &nbsp;2. ראה תצוגה מקדימה &nbsp;3. אשר סופית
+  </div>
+</div>
+
+<script>
+const problems = [
+  { text: "x² - 9 > 0", type: "outside", left: -3, right: 3, strict: true },
+  { text: "x² - 9 < 0", type: "inside", left: -3, right: 3, strict: true },
+  { text: "x² - 16 ≥ 0", type: "outside", left: -4, right: 4, strict: false },
+  { text: "x² - 7x < 0", type: "inside", left: 0, right: 7, strict: true },
+  { text: "x² + 6x > 0", type: "outside", left: -6, right: 0, strict: true },
+  { text: "2x² ≤ 50  (x² ≤ 25)", type: "inside", left: -5, right: 5, strict: false },
+  { text: "x² - 8x + 7 < 0", type: "inside", left: 1, right: 7, strict: true },
+  { text: "x² - x - 30 ≥ 0", type: "outside", left: -5, right: 6, strict: false }
+];
+
+let current = null;
+let slots = ["", ""];
+let activeSlot = 0;
+let score = 0, streak = 0;
+
+function sym(s, strict) {
+  if (s === "<") return strict ? "<" : "≤";
+  if (s === ">") return strict ? ">" : "≥";
+  return "?";
+}
+
+function nextProblem() {
+  let n;
+  do { n = problems[Math.floor(Math.random() * problems.length)]; }
+  while (current && n.text === current.text && problems.length > 1);
+  current = n;
+  slots = ["", ""];
+  activeSlot = 0;
+
+  document.getElementById("questionBox").innerHTML =
+    `פתור: ${current.text}<br><span class="sub">השורשים: x₁ = ${current.left}, x₂ = ${current.right}</span>`;
+
+  renderBuilder();
+  resetPreview();
+
+  document.getElementById("checkBtn").disabled = true;
+  const fb = document.getElementById("feedback");
+  fb.className = "feedback fb-neutral";
+  fb.textContent = "בחר סימנים, ראה תצוגה מקדימה, ואז אשר סופית";
+}
+
+function renderBuilder() {
+  const b = document.getElementById("builder");
+  if (current.type === "inside") {
+    b.innerHTML = `
+      <span>${current.left}</span>
+      <span class="slot active" id="slot0" onclick="setActive(0)">?</span>
+      <span>x</span>
+      <span class="slot" id="slot1" onclick="setActive(1)">?</span>
+      <span>${current.right}</span>
+    `;
+  } else {
+    b.innerHTML = `
+      <span>x</span>
+      <span class="slot active" id="slot0" onclick="setActive(0)">?</span>
+      <span>${current.left}</span>
+      <span class="or-word">או</span>
+      <span>x</span>
+      <span class="slot" id="slot1" onclick="setActive(1)">?</span>
+      <span>${current.right}</span>
+    `;
+  }
+  updateSlotsUI();
+}
+
+function setActive(i) {
+  activeSlot = i;
+  updateSlotsUI();
+}
+
+function updateSlotsUI() {
+  document.querySelectorAll(".slot").forEach((el, idx) => {
+    el.classList.remove("active", "filled-lt", "filled-gt", "correct", "wrong");
+    if (slots[idx] === "<") {
+      el.textContent = sym("<", current.strict);
+      el.classList.add("filled-lt");
+    } else if (slots[idx] === ">") {
+      el.textContent = sym(">", current.strict);
+      el.classList.add("filled-gt");
+    } else {
+      el.textContent = "?";
+    }
+    if (idx === activeSlot) el.classList.add("active");
+  });
+}
+
+function pickSign(s) {
+  slots[activeSlot] = s;
+  const nextEmpty = slots.findIndex(v => v === "");
+  if (nextEmpty !== -1) activeSlot = nextEmpty;
+  updateSlotsUI();
+  document.getElementById("checkBtn").disabled = slots.includes("");
+  if (!slots.includes("")) {
+    previewAnswer(true);
+  }
+}
+
+function resetPreview() {
+  const axis = document.getElementById("axis");
+  const { left, right } = current;
+  const pad = 3;
+  const min = left - pad, max = right + pad;
+  const pos = (v) => ((v - min) / (max - min) * 84 + 8) + "%";
+
+  axis.innerHTML = `
+    <div class="axis-line"></div>
+    <div class="axis-dot" style="left:${pos(left)}">${left}</div>
+    <div class="axis-dot" style="left:${pos(right)}">${right}</div>
+  `;
+  const tag = document.getElementById("regionTag");
+  tag.textContent = "ממתין";
+  tag.style.background = "#e2e8f0";
+  tag.style.color = "#334155";
+
+  const tr = document.getElementById("translation");
+  tr.className = "plain-translation tr-neutral";
+  tr.textContent = "בחר סימנים ואז לחץ 'בדוק לפני תשובה'";
+}
+
+function previewAnswer(auto = false) {
+  if (slots.includes("")) return;
+  const axis = document.getElementById("axis");
+  const { left, right, strict, type } = current;
+  const pad = 3;
+  const min = left - pad, max = right + pad;
+  const pos = (v) => ((v - min) / (max - min) * 84 + 8) + "%";
+  const s0 = sym(slots[0], strict), s1 = sym(slots[1], strict);
+
+  axis.querySelectorAll(".axis-highlight").forEach(e => e.remove());
+
+  const tr = document.getElementById("translation");
+  const tag = document.getElementById("regionTag");
+
+  if (type === "inside") {
+    if (slots[0] === "<" && slots[1] === "<") {
+      const l = parseFloat(pos(left)), r = parseFloat(pos(right));
+      axis.insertAdjacentHTML("afterbegin",
+        `<div class="axis-highlight hl-valid" style="left:${pos(left)}; width:${r - l}%"></div>`);
+      tr.className = "plain-translation tr-ok";
+      tr.innerHTML = `<b>${left} ${s0} x ${s1} ${right}</b> אומר: x נמצא בין ${left} ל־${right} (${left} קטן מ־x, ו־x קטן מ־${right}).`;
+      tag.textContent = "בין השורשים";
+      tag.style.background = "#dcfce7";
+      tag.style.color = "#166534";
+    } else {
+      axis.insertAdjacentHTML("afterbegin",
+        `<div class="axis-highlight hl-invalid" style="left:8%; width:84%"></div>`);
+      tr.className = "plain-translation tr-warn";
+      if (slots[0] === ">" && slots[1] === ">") {
+        tr.innerHTML = `<b>${left} &gt; x &gt; ${right}</b> בלתי אפשרי! אי אפשר ש־x יהיה קטן מ־${right} וגם גדול מ־${left}. הסדר הנכון: <b>${left} &lt; x &lt; ${right}</b>.`;
+      } else {
+        tr.innerHTML = `הסימנים לא מתאימים: <b>${left} ${s0} x ${s1} ${right}</b>. בשביל "בין השורשים" צריך: <b>${left} &lt; x &lt; ${right}</b>.`;
+      }
+      tag.textContent = "שגוי / בלתי אפשרי";
+      tag.style.background = "#fee2e2";
+      tag.style.color = "#991b1b";
+    }
+  } else {
+    if (slots[0] === "<" && slots[1] === ">") {
+      const l = parseFloat(pos(left)), r = parseFloat(pos(right));
+      axis.insertAdjacentHTML("afterbegin",
+        `<div class="axis-highlight hl-valid" style="left:8%; width:${l - 8}%"></div>
+         <div class="axis-highlight hl-valid" style="left:${r}%; width:${92 - r}%"></div>`);
+      tr.className = "plain-translation tr-ok";
+      tr.innerHTML = `<b>x ${s0} ${left}</b> או <b>x ${s1} ${right}</b> אומר: x מחוץ לשורשים — או קטן מ־${left} (שמאלה), או גדול מ־${right} (ימינה).`;
+      tag.textContent = "מחוץ לשורשים";
+      tag.style.background = "#dcfce7";
+      tag.style.color = "#166534";
+    } else {
+      axis.insertAdjacentHTML("afterbegin",
+        `<div class="axis-highlight hl-invalid" style="left:8%; width:84%"></div>`);
+      tr.className = "plain-translation tr-warn";
+      tr.innerHTML = `<b>x ${s0} ${left} או x ${s1} ${right}</b> לא מכסה את מחוץ לשורשים. נדרש: <b>x &lt; ${left} או x &gt; ${right}</b>.`;
+      tag.textContent = "שגוי";
+      tag.style.background = "#fee2e2";
+      tag.style.color = "#991b1b";
+    }
+  }
+
+  const fb = document.getElementById("feedback");
+  fb.className = "feedback fb-neutral";
+  fb.textContent = auto
+    ? "תצוגה מקדימה מוכנה — אפשר לתקן או ללחוץ 'בדוק סופית'"
+    : "בדוק את המשמעות על הציר לפני אישור";
+}
+
+function finalCheck() {
+  if (slots.includes("")) return;
+  const correct = current.type === "inside" ? ["<", "<"] : ["<", ">"];
+  const ok = slots[0] === correct[0] && slots[1] === correct[1];
+  const fb = document.getElementById("feedback");
+
+  document.querySelectorAll(".slot").forEach((el, i) => {
+    el.classList.remove("active", "filled-lt", "filled-gt", "correct", "wrong");
+    el.classList.add(slots[i] === correct[i] ? "correct" : "wrong");
+  });
+
+  if (ok) {
+    score += 10;
+    streak++;
+    document.getElementById("score").textContent = score;
+    document.getElementById("streak").textContent = streak;
+    fb.className = "feedback fb-ok";
+    fb.innerHTML = current.type === "inside"
+      ? `נכון! בין השורשים: <b>${current.left} &lt; x &lt; ${current.right}</b>`
+      : `נכון! מחוץ לשורשים: <b>x &lt; ${current.left} או x &gt; ${current.right}</b>`;
+    spawnConfetti();
+    setTimeout(nextProblem, 2200);
+  } else {
+    streak = 0;
+    document.getElementById("streak").textContent = streak;
+    fb.className = "feedback fb-bad";
+    fb.innerHTML = current.type === "inside"
+      ? `לא נכון. בין השורשים: <b>${current.left} &lt; x &lt; ${current.right}</b>`
+      : `לא נכון. מחוץ לשורשים: <b>x &lt; ${current.left} או x &gt; ${current.right}</b>`;
+    setTimeout(nextProblem, 2800);
+  }
+}
+
+function spawnConfetti() {
+  const em = ["★", "✓", "✦"];
+  for (let i = 0; i < 14; i++) {
+    const s = document.createElement("span");
+    s.className = "confetti";
+    s.textContent = em[Math.floor(Math.random() * em.length)];
+    s.style.color = ["#16a34a", "#2563eb", "#d97706"][i % 3];
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.animationDelay = (Math.random() * 0.3) + "s";
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 1800);
+  }
+}
+
+nextProblem();
+</script>
+</body>
+</html>
